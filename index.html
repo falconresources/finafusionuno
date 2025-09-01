@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦅 Falcon Fusion - UNO: Buckshot Roulette Edition</title>
+    <meta name="description" content="A thrilling fusion of UNO and Buckshot Roulette - where every special card could be your last!">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦅</text></svg>">
+    <link rel="stylesheet" href="src/css/styles.css">
+    <link rel="preload" href="src/js/game.js" as="script">
+    <link rel="preload" href="src/js/audio.js" as="script">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Header Section -->
+        <header class="game-header">
+            <h1>🦅 Falcon Fusion</h1>
+            <p>UNO: Buckshot Roulette Edition</p>
+            <button class="rules-button" id="rules-button" aria-label="Show game rules">❓</button>
+        </header>
+
+        <!-- Game Status Panel -->
+        <div class="game-status">
+            <div class="player-info">
+                <div class="player-section">
+                    <h3>🎯 You</h3>
+                    <div class="bang-counter">
+                        <span>Bangs: <span id="player-bangs">0</span>/3</span>
+                        <div class="bang-indicators">
+                            <div class="bang-indicator" id="player-bang-1">💥</div>
+                            <div class="bang-indicator" id="player-bang-2">💥</div>
+                            <div class="bang-indicator" id="player-bang-3">💥</div>
+                        </div>
+                    </div>
+                    <div class="cards-count">Cards: <span id="player-card-count">7</span></div>
+                </div>
+                
+                <div class="game-info-center">
+                    <div class="turn-indicator">
+                        <span>Turn: <span id="current-turn">You</span></span>
+                    </div>
+                    <div class="direction-indicator">
+                        <span>Direction: <span id="game-direction">Clockwise</span></span>
+                    </div>
+                </div>
+                
+                <div class="player-section">
+                    <h3>🤖 CPU</h3>
+                    <div class="bang-counter">
+                        <span>Bangs: <span id="cpu-bangs">0</span>/3</span>
+                        <div class="bang-indicators">
+                            <div class="bang-indicator" id="cpu-bang-1">💥</div>
+                            <div class="bang-indicator" id="cpu-bang-2">💥</div>
+                            <div class="bang-indicator" id="cpu-bang-3">💥</div>
+                        </div>
+                    </div>
+                    <div class="cards-count">Cards: <span id="cpu-card-count">7</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Game Board -->
+        <div class="game-board">
+            <!-- CPU Hand Area -->
+            <div class="cpu-area">
+                <h3>CPU Hand</h3>
+                <div id="cpu-hand" class="hand"></div>
+            </div>
+
+            <!-- Center Game Area -->
+            <div class="center-area">
+                <div class="deck-section">
+                    <h4>Draw Deck</h4>
+                    <div class="deck-pile" id="draw-deck" role="button" tabindex="0" aria-label="Draw a card">
+                        <div class="card card-back">
+                            <div class="card-back-symbol">🂠</div>
+                        </div>
+                        <span class="deck-count">Cards: <span id="deck-count">92</span></span>
+                    </div>
+                </div>
+
+                <div class="current-card-section">
+                    <h4>Current Card</h4>
+                    <div id="current-card-display" class="current-card"></div>
+                    <div class="color-selector" id="color-selector" style="display: none;">
+                        <h5>Choose Color:</h5>
+                        <div class="color-buttons">
+                            <button class="color-btn red" data-color="red" aria-label="Choose red">R</button>
+                            <button class="color-btn blue" data-color="blue" aria-label="Choose blue">B</button>
+                            <button class="color-btn green" data-color="green" aria-label="Choose green">G</button>
+                            <button class="color-btn yellow" data-color="yellow" aria-label="Choose yellow">Y</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="roulette-section">
+                    <h4>Roulette Zone</h4>
+                    <div class="roulette-display" id="roulette-display">
+                        <div class="roulette-chamber" id="roulette-chamber">🎯</div>
+                        <div class="roulette-message" id="roulette-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player Hand Area -->
+            <div class="player-area">
+                <h3>Your Hand</h3>
+                <div id="player-hand" class="hand"></div>
+            </div>
+        </div>
+
+        <!-- Game Controls -->
+        <div class="game-controls">
+            <button id="new-game-btn" class="control-button primary">🎮 New Game</button>
+            <button id="draw-card-btn" class="control-button secondary">🃏 Draw Card</button>
+            <button id="toggle-sound-btn" class="control-button tertiary">🔊 Sound: ON</button>
+        </div>
+
+        <!-- Game Log -->
+        <div class="game-log-section">
+            <h3>Game Log</h3>
+            <div id="game-log" class="game-log" role="log" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- Roulette Modal -->
+    <div id="roulette-modal" class="modal roulette-modal" role="dialog" aria-labelledby="roulette-title" aria-hidden="true">
+        <div class="modal-content">
+            <h2 id="roulette-title">🎰 ROULETTE TIME! 🎰</h2>
+            <p id="roulette-description">Pull the trigger and test your fate...</p>
+            <div class="roulette-chamber-large" id="roulette-chamber-large">
+                <div class="chamber-inner">🎯</div>
+            </div>
+            <button id="pull-trigger-btn" class="roulette-trigger-btn">🎲 Pull Trigger</button>
+            <div id="roulette-result" class="roulette-result"></div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="modal rules-modal" role="dialog" aria-labelledby="rules-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="rules-title">🦅 Falcon Fusion Rules</h2>
+                <button class="close-btn" id="close-rules-btn" aria-label="Close rules">×</button>
+            </div>
+            <div class="rules-content">
+                <div class="rule-section">
+                    <h3>🎯 Objective</h3>
+                    <p>Be the first to play all your cards, but beware - some cards trigger deadly roulette challenges!</p>
+                </div>
+                
+                <div class="rule-section">
+                    <h3>🃏 Basic Gameplay</h3>
+                    <ul>
+                        <li>Match the current card by color or number</li>
+                        <li>If you can't play, draw from the deck</li>
+                        <li>First to empty their hand wins... if they survive!</li>
+                    </ul>
+                </div>
+                
+                <div class="rule-section">
+                    <h3>🎲 Roulette Cards (50% chance of BANG)</h3>
+                    <div class="roulette-rules">
+                        <div class="roulette-rule">
+                            <strong>Skip ⏭️:</strong> 
+                            <span class="safe">CLICK = Opponent skips turn</span>
+                            <span class="danger">BANG = You skip 2 turns</span>
+                        </div>
+                        <div class="roulette-rule">
+                            <strong>Reverse 🔄:</strong>
+                            <span class="safe">CLICK = Direction reverses</span>
+                            <span class="danger">BANG = Backfires + draw 2 cards</span>
+                        </div>
+                        <div class="roulette-rule">
+                            <strong>Draw +2:</strong>
+                            <span class="safe">CLICK = Opponent draws 2</span>
+                            <span class="danger">BANG = You draw 4 cards</span>
+                        </div>
+                        <div class="roulette-rule">
+                            <strong>Wild +4 🌈:</strong>
+                            <span class="safe">CLICK = Opponent draws 4</span>
+                            <span class="danger">BANG = You draw 6 cards</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="rule-section">
+                    <h3>💥 Bang System</h3>
+                    <p>Accumulate 3 BANGs and you're <strong>instantly eliminated</strong>!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="game-over-modal" class="modal game-over-modal" role="dialog" aria-labelledby="game-over-title" aria-hidden="true">
+        <div class="modal-content">
+            <h2 id="game-over-title">Game Over!</h2>
+            <p id="game-over-message"></p>
+            <div class="game-over-stats" id="game-over-stats"></div>
+            <div class="modal-buttons">
+                <button id="play-again-btn" class="control-button primary">🎮 Play Again</button>
+                <button id="view-stats-btn" class="control-button secondary">📊 View Stats</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-falcon">🦅</div>
+            <h2>Loading Falcon Fusion...</h2>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="src/js/audio.js"></script>
+    <script src="src/js/utils.js"></script>
+    <script src="src/js/game.js"></script>
+    <script src="src/js/main.js"></script>
+</body>
+</html>
